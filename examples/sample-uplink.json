@@ -1,0 +1,18 @@
+{
+  "end_device_ids": {
+    "device_id": "sdm630mct-lorawan-demo"
+  },
+  "uplink_message": {
+    "decoded_payload": {
+      "l1_current": 4.21,
+      "l2_current": 3.98,
+      "l3_current": 4.05,
+      "total_current": 12.24,
+      "l1_2_voltage": 400.8,
+      "l3_1_voltage": 399.6,
+      "total_kwh": 380.0,
+      "total_kvarh": 96.4
+    },
+    "f_port": 1
+  }
+}
