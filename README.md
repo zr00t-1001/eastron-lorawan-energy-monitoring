@@ -1,36 +1,62 @@
-# Eastron SDM630MCT-LoRaWAN Energy Monitoring System
+# ⚡ Eastron SDM630MCT-LoRaWAN Energy Monitoring System
 
-Industrial IoT energy-monitoring project using an Eastron SDM630MCT-LoRaWAN three-phase energy meter, The Things Network (TTN), Node-RED, InfluxDB, and Grafana.
+Industrial IoT energy-monitoring platform built with **LoRaWAN**, **The Things Network (TTN)**, **Node-RED**, **InfluxDB**, and **Grafana**.
 
-The project demonstrates an end-to-end telemetry pipeline: electrical measurements are collected from the energy meter, transmitted through LoRaWAN, processed in Node-RED, stored as time-series data in InfluxDB, and visualized in Grafana dashboards.
-
-> Note: this repository is mainly a documentation and case-study repository. The original Node-RED flows, payload formatter source files, and Grafana dashboard exports were not preserved, but the full project report, architecture, examples, and technical notes are included.
+This project demonstrates a complete end-to-end telemetry pipeline for collecting, processing, storing, and visualizing electrical measurements from an **Eastron SDM630MCT-LoRaWAN** three-phase energy meter.
 
 ---
 
-## System Architecture
+## Overview
 
-![Architecture diagram](images/architecture-diagram.png)
+The system enables real-time monitoring of electrical parameters such as:
+
+* Voltage
+* Current
+* Total Current
+* Active Energy (kWh)
+* Reactive Energy (kVARh)
+* Frequency
+
+Measurements are transmitted through a LoRaWAN network, processed by Node-RED, stored in InfluxDB, and visualized through Grafana dashboards.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+
+    Meter["Eastron SDM630MCT-LoRaWAN"]
+    Gateway["LoRaWAN Gateway"]
+    TTN["The Things Network (TTN)"]
+    NodeRED["Node-RED"]
+    Influx["InfluxDB"]
+    Grafana["Grafana"]
+
+    Meter -->|Telemetry Uplinks| Gateway
+    Gateway -->|LoRaWAN| TTN
+    TTN -->|Webhook JSON| NodeRED
+    NodeRED -->|Processed Measurements| Influx
+    Influx -->|Time-Series Queries| Grafana
+
+    TTN -. Configuration Downlinks .-> Meter
+```
+
+### Data Pipeline
 
 ```text
-Eastron SDM630MCT-LoRaWAN
-        |
-        v
+Energy Meter
+    ↓
 LoRaWAN Gateway
-        |
-        v
+    ↓
 The Things Network (TTN)
-        |
-        v
-TTN Webhook
-        |
-        v
+    ↓
+Webhook
+    ↓
 Node-RED
-        |
-        v
+    ↓
 InfluxDB
-        |
-        v
+    ↓
 Grafana Dashboard
 ```
 
@@ -43,18 +69,21 @@ eastron-lorawan-energy-monitoring/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
+│
 ├── docs/
 │   └── MEMORIA_PRACTICAS.pdf
+│
 ├── images/
-│   ├── architecture-diagram.png
 │   ├── ttn-configuration.png
 │   ├── node-red-flow.png
 │   ├── influxdb-data-explorer.png
 │   └── grafana-dashboard.png
+│
 ├── examples/
 │   ├── sample-uplink.json
 │   ├── sample-downlinks.md
 │   └── payload-description.md
+│
 └── notes/
     ├── lessons-learned.md
     └── future-improvements.md
@@ -62,56 +91,32 @@ eastron-lorawan-energy-monitoring/
 
 ---
 
-## Technologies Used
+## Technology Stack
 
-| Component | Purpose |
-|---|---|
-| Eastron SDM630MCT-LoRaWAN | Three-phase electrical energy meter |
-| LoRaWAN Gateway | Receives device radio packets and forwards them to TTN |
-| The Things Network | LoRaWAN network server and application integration platform |
-| Node-RED | Flow-based processing and transformation layer |
-| InfluxDB | Time-series database for electrical measurements |
-| Grafana | Dashboarding and visualization platform |
-| Ngrok | Temporary development tunnel for exposing local Node-RED webhook |
-
----
-
-## Features
-
-- Real-time energy monitoring
-- LoRaWAN long-range wireless communication
-- TTN integration using uplinks and downlinks
-- Payload decoding from hexadecimal data
-- Node-RED webhook ingestion and data transformation
-- InfluxDB time-series storage
-- Grafana dashboard visualization
-- Modbus CRC16-based downlink configuration
+| Component                 | Purpose                        |
+| ------------------------- | ------------------------------ |
+| Eastron SDM630MCT-LoRaWAN | Three-phase energy meter       |
+| LoRaWAN Gateway           | Packet forwarding              |
+| The Things Network (TTN)  | LoRaWAN network server         |
+| Node-RED                  | Data processing and automation |
+| InfluxDB                  | Time-series database           |
+| Grafana                   | Monitoring dashboards          |
+| Ngrok                     | Development webhook tunnel     |
 
 ---
 
-## Monitored Parameters
+## Highlights
 
-The system was designed to monitor electrical variables such as:
-
-- Line voltages
-- Phase currents
-- Total current
-- Active energy in kWh
-- Reactive energy in kvarh
-- Frequency
-
----
-
-## Data Flow
-
-1. The Eastron SDM630MCT-LoRaWAN meter measures electrical parameters.
-2. Data is transmitted using LoRaWAN.
-3. A LoRaWAN gateway forwards the packets to TTN.
-4. TTN applies a payload formatter and exposes the decoded data.
-5. A TTN webhook forwards the uplink message to Node-RED.
-6. Node-RED validates, maps, and converts the fields to numeric values.
-7. InfluxDB stores the data in the `iot-data` bucket.
-8. Grafana reads from InfluxDB and displays real-time dashboards.
+* Industrial IoT energy-monitoring solution
+* Long-range LoRaWAN communication
+* Real-time telemetry acquisition
+* TTN uplink and downlink integration
+* Payload decoding and processing
+* Node-RED automation workflow
+* InfluxDB time-series storage
+* Grafana dashboards and analytics
+* Modbus CRC16 validation
+* End-to-end telemetry architecture
 
 ---
 
@@ -119,11 +124,11 @@ The system was designed to monitor electrical variables such as:
 
 ### TTN Configuration
 
-![TTN configuration](images/ttn-configuration.png)
+![TTN Configuration](images/ttn-configuration.png)
 
 ### Node-RED Flow
 
-![Node-RED flow](images/node-red-flow.png)
+![Node-RED Flow](images/node-red-flow.png)
 
 ### InfluxDB Data Explorer
 
@@ -131,66 +136,129 @@ The system was designed to monitor electrical variables such as:
 
 ### Grafana Dashboard
 
-![Grafana dashboard](images/grafana-dashboard.png)
+![Grafana Dashboard](images/grafana-dashboard.png)
 
 ---
 
-## Example Payloads and Downlinks
+## Telemetry Workflow
 
-The `examples/` folder contains:
-
-- `sample-uplink.json`: representative decoded uplink structure.
-- `sample-downlinks.md`: example downlink commands used to configure the meter.
-- `payload-description.md`: explanation of the payload format, byte order, and fields.
-
----
-
-## Main Challenges
-
-- Ensuring InfluxDB stored values as numeric fields instead of strings.
-- Correctly formatting LoRaWAN downlinks for the SDM630MCT-LoRaWAN meter.
-- Handling Modbus CRC16 generation and byte order.
-- Dealing with temporary ngrok tunnel expiration during testing.
-- Creating useful Grafana dashboards with correct units and field names.
+1. The Eastron energy meter captures electrical measurements.
+2. Measurements are transmitted through LoRaWAN.
+3. The LoRaWAN Gateway forwards packets to TTN.
+4. TTN decodes payloads and triggers webhooks.
+5. Node-RED receives and validates telemetry.
+6. Data is transformed into structured measurements.
+7. InfluxDB stores the measurements as time-series data.
+8. Grafana visualizes the information through dashboards.
 
 ---
 
-## Security Notice
+## Example Measurements
 
-Before publishing any IoT project, always remove or rotate:
+The platform was configured to monitor:
 
-- TTN API keys
-- InfluxDB tokens
-- Grafana credentials
-- Device EUIs or private device identifiers
-- Public webhook URLs
-- Ngrok URLs
+| Parameter       | Unit  |
+| --------------- | ----- |
+| Voltage         | V     |
+| Current         | A     |
+| Total Current   | A     |
+| Active Energy   | kWh   |
+| Reactive Energy | kVARh |
+| Frequency       | Hz    |
 
-This repository should be treated as a public case study and should not include active production credentials.
+---
+
+## Engineering Challenges
+
+### Data Type Validation
+
+InfluxDB requires numerical values for aggregation and analytics. Incoming payload fields were validated and converted to floating-point values before storage.
+
+### LoRaWAN Downlink Configuration
+
+The SDM630MCT-LoRaWAN meter requires Modbus-based downlink commands to configure:
+
+* Batch size
+* Transmission interval
+* Active registers
+* Device parameters
+
+Correct byte ordering and CRC generation were essential for reliable communication.
+
+### Reliable Connectivity
+
+During development, TTN communicated with a local Node-RED instance through ngrok. Tunnel expiration and connectivity limitations required additional validation and automation.
+
+### Dashboard Design
+
+Grafana dashboards were designed to display electrical measurements clearly while maintaining proper units, legends, and time-series structure.
+
+---
+
+## Lessons Learned
+
+* LoRaWAN payloads require strict formatting.
+* CRC validation is critical in Modbus communication.
+* Node-RED significantly simplifies IoT integrations.
+* Time-series databases require consistent field types.
+* Dashboard design is as important as data collection.
+* Proper validation prevents telemetry corruption.
 
 ---
 
 ## Future Improvements
 
-- Replace ngrok with a permanent cloud deployment or VPS.
-- Export and version-control Node-RED flows.
-- Export and version-control Grafana dashboards as JSON.
-- Add Docker Compose for Node-RED, InfluxDB, and Grafana.
-- Add alerting through Grafana, Node-RED, Telegram, or email.
-- Add multiple-meter support.
-- Add MQTT-based ingestion.
+* Docker Compose deployment
+* MQTT integration
+* Alerting via Telegram and Email
+* Multiple meter support
+* Grafana dashboard versioning
+* Node-RED flow versioning
+* VPS or cloud deployment
+* Remote device management
+* Automatic provisioning of new devices
+
+---
+
+## Security Considerations
+
+Before publishing any IoT project:
+
+* Remove TTN API keys
+* Remove InfluxDB tokens
+* Remove Grafana credentials
+* Remove active webhook URLs
+* Remove ngrok public endpoints
+* Rotate any exposed credentials
+
+This repository is intended as a public engineering case study and should not contain active production secrets.
+
+---
+
+## Project Context
+
+This project was developed as part of a university internship focused on:
+
+* Internet of Things (IoT)
+* LoRaWAN Networks
+* Telemetry Systems
+* Industrial Monitoring
+* Data Visualization
+
+The repository serves as technical documentation and a portfolio project demonstrating the implementation of a complete Industrial IoT telemetry stack.
 
 ---
 
 ## Authors
 
-- Zoel Arias Manchón
-- Kevin Pérez Antonaki
+**Zoel Arias Manchón**
 
-University internship project, July 2025.
+**Kevin Pérez Antonaki**
+
+July 2025
 
 ---
 
 ## License
 
-This project is released under the MIT License. See [LICENSE](LICENSE).
+Released under the MIT License.
