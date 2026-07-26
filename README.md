@@ -249,11 +249,10 @@ The repository serves as technical documentation and a portfolio project demonst
 
 ---
 
-## Authors
+## Author
 
 **Zoel Arias Manchón**
 
-**Kevin Pérez Antonaki**
 
 July 2025
 
