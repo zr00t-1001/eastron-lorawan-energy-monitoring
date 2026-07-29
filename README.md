@@ -4,13 +4,6 @@
 
 **Industrial IoT energy-monitoring platform** — a three-phase Eastron SDM630MCT meter streaming electrical telemetry over **LoRaWAN**, end to end, from the panel to a live dashboard.
 
-<img src="https://img.shields.io/badge/LoRaWAN-0055FF?style=flat-square"/>
-<img src="https://img.shields.io/badge/TTN-1E1E2E?style=flat-square&logo=thethingsnetwork&logoColor=white"/>
-<img src="https://img.shields.io/badge/Node--RED-8F0000?style=flat-square&logo=nodered&logoColor=white"/>
-<img src="https://img.shields.io/badge/InfluxDB-22ADF6?style=flat-square&logo=influxdb&logoColor=white"/>
-<img src="https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white"/>
-<img src="https://img.shields.io/badge/Modbus_CRC16-A32D2D?style=flat-square"/>
-<img src="https://img.shields.io/badge/Industrial_IoT-3FB950?style=flat-square"/>
 
 </div>
 
