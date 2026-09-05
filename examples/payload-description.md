@@ -1,37 +1,42 @@
-# Payload Description
+# Formato del payload
 
-The SDM630MCT-LoRaWAN device sends measurement data as hexadecimal payloads. The payload formatter converts raw bytes into readable electrical measurements.
+El SDM630MCT-LoRaWAN envía las medidas como payloads hexadecimales. El *payload formatter*
+de TTN convierte esos bytes en bruto en magnitudes eléctricas legibles.
 
-## General decoding idea
+## Idea general de la decodificación
 
-1. Ignore protocol header bytes.
-2. Ignore the final CRC bytes.
-3. Split the remaining payload into 4-byte blocks.
-4. Decode each block as an IEEE 754 floating-point value.
-5. Map each value to the configured measurement list.
-6. Send the resulting JSON to Node-RED, InfluxDB, and Grafana.
+1. Descartar los bytes de cabecera del protocolo.
+2. Descartar los bytes finales del CRC.
+3. Partir el resto del payload en bloques de 4 bytes.
+4. Decodificar cada bloque como un número en coma flotante IEEE 754.
+5. Asignar cada valor a la lista de medidas configurada.
+6. Enviar el JSON resultante a Node-RED, InfluxDB y Grafana.
 
-## Byte order
+## Orden de bytes
 
-The project used Big Endian decoding for float values.
+El proyecto decodifica los valores en coma flotante en **big endian**.
 
-Example:
+Ejemplo:
 
 ```text
 0x12345678 -> [0x12, 0x34, 0x56, 0x78]
 ```
 
-For Modbus CRC16 generation, the CRC is appended in Little Endian order.
+Para el CRC16 de Modbus, en cambio, el CRC se añade al final en **little endian**.
 
-## Example normalized fields
+## Campos normalizados
 
-| Field | Unit | Description |
-|---|---|---|
-| l1_current | A | Current in phase L1 |
-| l2_current | A | Current in phase L2 |
-| l3_current | A | Current in phase L3 |
-| total_current | A | Total current |
-| l1_2_voltage | V | Voltage between L1 and L2 |
-| l3_1_voltage | V | Voltage between L3 and L1 |
-| total_kwh | kWh | Total active energy |
-| total_kvarh | kvarh | Total reactive energy |
+| Campo           | Unidad | Descripción              |
+| --------------- | ------ | ------------------------ |
+| `l1_current`    | A      | Intensidad de la fase L1 |
+| `l2_current`    | A      | Intensidad de la fase L2 |
+| `l3_current`    | A      | Intensidad de la fase L3 |
+| `total_current` | A      | Intensidad total         |
+| `l1_2_voltage`  | V      | Tensión entre L1 y L2    |
+| `l3_1_voltage`  | V      | Tensión entre L3 y L1    |
+| `total_kwh`     | kWh    | Energía activa total     |
+| `total_kvarh`   | kvarh  | Energía reactiva total   |
+
+El orden de los campos no es arbitrario: se corresponde con el orden de los códigos de
+parámetro escritos en el registro `0xFE02`, documentado en
+[sample-downlinks.md](sample-downlinks.md).

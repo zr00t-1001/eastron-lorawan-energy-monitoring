@@ -1,10 +1,11 @@
-# Future Improvements
+# Mejoras futuras
 
-- Replace ngrok with a stable deployment using a VPS, Raspberry Pi, or reverse proxy.
-- Add Docker Compose for Node-RED, InfluxDB, and Grafana.
-- Add automatic alerts for overcurrent, voltage anomalies, or missing telemetry.
-- Add MQTT as an alternative ingestion path.
-- Add support for multiple SDM630MCT-LoRaWAN meters.
-- Export Grafana dashboard JSON files.
-- Rebuild and publish the TTN payload formatter source code.
-- Add tests for payload decoding and CRC16 generation.
+- Sustituir ngrok por un despliegue estable: VPS, Raspberry Pi o proxy inverso.
+- Añadir Docker Compose para Node-RED, InfluxDB y Grafana.
+- Añadir alertas automáticas por sobreintensidad, anomalías de tensión o ausencia de
+  telemetría.
+- Añadir MQTT como vía alternativa de ingesta.
+- Dar soporte a varios contadores SDM630MCT-LoRaWAN.
+- Exportar los cuadros de mando de Grafana como ficheros JSON versionados.
+- Reconstruir y publicar el código fuente del payload formatter de TTN.
+- Añadir pruebas de la decodificación del payload y de la generación del CRC16.

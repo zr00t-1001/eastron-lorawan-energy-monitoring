@@ -1,17 +1,22 @@
-# Lessons Learned
+# Lecciones aprendidas
 
-## Technical lessons
+## Lecciones técnicas
 
-- LoRaWAN downlinks require exact formatting.
-- Modbus CRC16 and byte order must be handled carefully.
-- InfluxDB field types matter: values should be stored as numbers, not strings.
-- Node-RED is useful for rapid IoT prototyping and integration.
-- Grafana dashboards become more readable when units and field names are standardized.
+- Los downlinks LoRaWAN exigen un formato exacto: un byte de más o de menos y el comando se
+  descarta.
+- El CRC16 de Modbus y el orden de bytes hay que tratarlos con cuidado; un CRC mal
+  calculado no devuelve error, simplemente no ocurre nada.
+- Los tipos de campo de InfluxDB importan: los valores deben guardarse como números, nunca
+  como cadenas, o la agregación deja de funcionar.
+- Node-RED resulta muy útil para prototipar e integrar sistemas IoT con rapidez.
+- Los cuadros de mando de Grafana se leen mucho mejor cuando las unidades y los nombres de
+  campo están normalizados.
 
-## Project lessons
+## Lecciones de proyecto
 
-- Export Node-RED flows regularly.
-- Save payload formatter code in Git from the beginning.
-- Export Grafana dashboards as JSON.
-- Document TTN configuration steps with screenshots.
-- Never publish credentials, tokens, API keys, or active device identifiers.
+- Exportar los flujos de Node-RED con regularidad.
+- Guardar en Git el código del payload formatter desde el primer día.
+- Exportar los cuadros de mando de Grafana como JSON.
+- Documentar con capturas los pasos de configuración de TTN.
+- No publicar nunca credenciales, tokens, claves de API ni identificadores de dispositivos
+  activos.
