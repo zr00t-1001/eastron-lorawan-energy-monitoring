@@ -1,110 +1,109 @@
 <div align="center">
 
-# ⚡ Eastron SDM630MCT-LoRaWAN · Monitorización energética
+# Eastron SDM630MCT-LoRaWAN · Energy Monitoring
 
-**Plataforma de IoT industrial** — un contador trifásico Eastron SDM630MCT que envía
-telemetría eléctrica por **LoRaWAN**, de extremo a extremo: del cuadro eléctrico al cuadro de mando.
+**A three-phase energy meter in a switchboard, and the whole path its readings take
+to a dashboard — over LoRaWAN, in both directions.**
 
-![LoRaWAN](https://img.shields.io/badge/LoRaWAN-EU868-E8B339?style=flat-square)
-![TTN](https://img.shields.io/badge/The%20Things%20Network-v3-3C6DF0?style=flat-square)
-![Node-RED](https://img.shields.io/badge/Node--RED-flujo-8F0000?style=flat-square&logo=nodered&logoColor=white)
-![InfluxDB](https://img.shields.io/badge/InfluxDB-series%20temporales-22ADF6?style=flat-square&logo=influxdb&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-cuadros%20de%20mando-F46800?style=flat-square&logo=grafana&logoColor=white)
-![Modbus](https://img.shields.io/badge/Modbus%20RTU-CRC16-6E7681?style=flat-square)
-![Licencia](https://img.shields.io/badge/licencia-MIT-2A3340?style=flat-square)
+![LoRaWAN EU868](https://img.shields.io/badge/LoRaWAN-EU868-E8B339?style=flat-square)
+![The Things Network v3](https://img.shields.io/badge/The_Things_Network-v3-3C6DF0?style=flat-square)
+![Node-RED](https://img.shields.io/badge/Node--RED-flow-8F0000?style=flat-square&logo=nodered&logoColor=white)
+![InfluxDB](https://img.shields.io/badge/InfluxDB-time_series-22ADF6?style=flat-square&logo=influxdb&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-dashboards-F46800?style=flat-square&logo=grafana&logoColor=white)
+![Modbus RTU CRC16](https://img.shields.io/badge/Modbus_RTU-CRC16-6E7681?style=flat-square)
+![license MIT](https://img.shields.io/badge/license-MIT-2A3340?style=flat-square)
+
+**English** · [Español](README.es.md)
 
 </div>
 
 ---
 
-![Arquitectura del sistema](images/architecture-diagram.png)
+## At a glance
+
+|  |  |
+| --- | --- |
+| **What it is** | An end-to-end IIoT telemetry chain built on real commercial hardware, not a simulation: measure in the switchboard, transmit over long-range radio, store as a time series, read it on a dashboard. |
+| **The one idea** | The link works **both ways**. Uplinks carry the readings; downlinks carry Modbus commands that reconfigure the meter itself — which batch size, which interval, which of its registers it reports. |
+| **The sharp edge** | A downlink with a bad CRC16 is **discarded in silence**. No error, no NAK, no log — the meter simply behaves as if nothing arrived. Every configuration frame has to be right the first time. |
+| **Built with** | Eastron SDM630MCT-LoRaWAN · LoRaWAN EU868 · The Things Network v3 · Node-RED · InfluxDB · Grafana |
+| **What it reports** | 8 parameters per batch, one batch every 5 minutes |
+| **Context** | Built during a university placement in IoT and industrial telemetry, July 2025 |
+
+**Contents** — [Topology](#topology) · [Architecture](#architecture) ·
+[Configuring the meter](#configuring-the-meter-by-downlink) ·
+[From reading to dashboard](#from-reading-to-dashboard) ·
+[Published parameters](#published-parameters) ·
+[Engineering notes](#engineering-notes) · [Screenshots](#screenshots) ·
+[Repository layout](#repository-layout) · [Security](#security)
+
+**Start here** — [Payload format](examples/payload-description.md) ·
+[Sample downlinks](examples/sample-downlinks.md) ·
+[Sample uplink](examples/sample-uplink.json) ·
+[Lessons learned](notes/lessons-learned.md) ·
+[Future improvements](notes/future-improvements.md) ·
+[Placement report (PDF)](docs/MEMORIA_PRACTICAS.pdf)
 
 ---
 
-## Resumen
+## Topology
 
-Cadena de telemetría completa para capturar, procesar, almacenar y visualizar medidas
-eléctricas de un contador trifásico **Eastron SDM630MCT-LoRaWAN**. Las medidas viajan por
-LoRaWAN, se decodifican en TTN, se procesan en Node-RED, se guardan en InfluxDB y se
-representan en Grafana. En sentido contrario, el contador se configura con **downlinks
-Modbus**.
+Two paths across the same radio link. Readings travel up; configuration travels down.
 
-El contador emite en lotes de 8 medidas con un intervalo de envío de 5 minutos, según la
-configuración aplicada por downlink.
+```mermaid
+flowchart LR
+    subgraph FIELD["Switchboard"]
+        M["<b>Eastron SDM630MCT</b><br/>three-phase meter<br/><i>integrated LoRaWAN module</i>"]
+    end
 
-**Por dónde empezar:**
-[Formato del payload](examples/payload-description.md) ·
-[Downlinks de ejemplo](examples/sample-downlinks.md) ·
-[Uplink de ejemplo](examples/sample-uplink.json) ·
-[Lecciones aprendidas](notes/lessons-learned.md) ·
-[Mejoras futuras](notes/future-improvements.md) ·
-[Memoria de prácticas (PDF)](docs/MEMORIA_PRACTICAS.pdf)
+    subgraph RADIO["Radio · EU868"]
+        GW["LoRaWAN gateway<br/>868 MHz"]
+    end
 
----
+    subgraph CLOUD["Network and processing"]
+        TTN["The Things Network v3<br/>network server · payload decoder"]
+        NR["Node-RED<br/>HTTP webhook · type validation"]
+    end
 
-## Lo que resuelve
+    subgraph DATA["Storage and display"]
+        DB[("InfluxDB<br/>time series")]
+        GR["Grafana<br/>dashboards"]
+    end
 
-- Monitorización energética industrial con hardware comercial real, no simulado.
-- Comunicación LoRaWAN de largo alcance en los dos sentidos: uplinks y downlinks.
-- Adquisición de telemetría en tiempo real y decodificación del payload.
-- Flujo de automatización en Node-RED con validación de tipos.
-- Almacenamiento en serie temporal (InfluxDB) y analítica visual (Grafana).
-- **Validación CRC16 Modbus** en los comandos de configuración.
-- Arquitectura documentada de principio a fin como caso de estudio de ingeniería.
+    M -->|"uplink · 8 readings / 5 min"| GW
+    GW --> TTN
+    TTN -->|webhook| NR
+    NR -->|"validated floats"| DB
+    DB --> GR
 
----
+    TTN -.->|"downlink · Modbus + CRC16"| GW
+    GW -.-> M
 
-## Retos de ingeniería
+    classDef meter fill:#2b2010,stroke:#b8860b,color:#f7f0e0
+    class M meter
+```
 
-Las partes del proyecto que exigieron resolver problemas de verdad.
+| Stage | What it does |
+| --- | --- |
+| Eastron SDM630MCT-LoRaWAN | Measures in the switchboard and transmits through its built-in LoRaWAN module |
+| LoRaWAN gateway | Forwards the radio packets (EU868, 868 MHz) to TTN |
+| The Things Network v3 | Network server; decodes the payload and fires the webhook |
+| Node-RED | Receives the HTTP webhook, validates types and casts to `float` |
+| InfluxDB | Stores each parameter as a numeric field in a time series |
+| Grafana | Queries InfluxDB and plots the series in real time |
 
-### Configuración por downlink Modbus
-
-El SDM630MCT-LoRaWAN se configura mediante **comandos Modbus enviados como downlink**
-(tamaño de lote, intervalo de transmisión, registros activos, parámetros del dispositivo).
-Para que la comunicación funcione hay que respetar el **orden de bytes** y calcular un
-**CRC16** válido en cada trama: si el CRC falla, el contador ignora el downlink en
-silencio, sin devolver ningún error.
-
-### Validación de tipos de dato
-
-InfluxDB necesita valores numéricos para agregar y analizar. Los campos que llegan en el
-payload se validan y se convierten a coma flotante antes de almacenarse, de forma que un
-valor mal formado o recibido como cadena no corrompa la serie temporal.
-
-### Conectividad estable
-
-Durante el desarrollo, TTN alcanzaba una instancia local de Node-RED a través de un túnel
-**ngrok**. La caducidad del túnel y los límites de conexión obligaron a añadir validación y
-automatización extra para que la cadena no se rompiera.
-
-### Diseño del cuadro de mando
-
-Los paneles de Grafana se construyeron para que las magnitudes eléctricas se lean de un
-vistazo: unidades correctas, leyendas claras y series bien estructuradas. Un cuadro de
-mando solo sirve si el dato se entiende sin pensarlo.
+During development TTN reached a local Node-RED through an **ngrok** tunnel. That is a
+development detail, not part of the design: the tunnel expiring is what forced the extra
+validation described further down.
 
 ---
 
-## Arquitectura
+## Architecture
 
-El diagrama de arriba resume la cadena completa. En texto:
+![System architecture](images/architecture-diagram.png)
 
-**Contador → gateway LoRaWAN → TTN → Node-RED → InfluxDB → Grafana**, con un camino de
-retorno **TTN → gateway → contador** para los downlinks de configuración.
-
-| Etapa                     | Qué hace                                                       |
-| ------------------------- | -------------------------------------------------------------- |
-| Eastron SDM630MCT-LoRaWAN | Mide en el cuadro y transmite por su módulo LoRaWAN integrado   |
-| Gateway LoRaWAN           | Reenvía los paquetes de radio (banda EU868, 868 MHz) hacia TTN  |
-| The Things Network (v3)   | Servidor de red; decodifica el payload y dispara el webhook     |
-| Node-RED                  | Recibe el webhook HTTP, valida los tipos y convierte a `float`  |
-| InfluxDB                  | Guarda cada parámetro como campo numérico en serie temporal     |
-| Grafana                   | Consulta InfluxDB y representa las series en tiempo real        |
-
-El diagrama no es una captura suelta: lo dibuja
-[tools/generar-diagrama.py](tools/generar-diagrama.py), así que se puede corregir y volver
-a generar sin partir de cero.
+The image is not a stray screenshot — [tools/generar-diagrama.py](tools/generar-diagrama.py)
+draws it, so it can be corrected and regenerated rather than redone by hand:
 
 ```bash
 pip install pillow
@@ -113,155 +112,178 @@ python tools/generar-diagrama.py
 
 ---
 
-## Stack tecnológico
+## Configuring the meter by downlink
 
-| Componente                | Función                                |
-| ------------------------- | -------------------------------------- |
-| Eastron SDM630MCT-LoRaWAN | Contador de energía trifásico          |
-| Gateway LoRaWAN           | Reenvío de paquetes                    |
-| The Things Network (TTN)  | Servidor de red LoRaWAN                |
-| Node-RED                  | Procesado de datos y automatización    |
-| InfluxDB                  | Base de datos de series temporales     |
-| Grafana                   | Cuadros de mando y monitorización      |
-| ngrok                     | Túnel de webhook durante el desarrollo |
+This is the part that took the real work. The SDM630MCT-LoRaWAN is configured with
+**Modbus commands sent as a downlink** — batch size, transmission interval, which
+registers are active, device parameters. Byte order has to be respected and every frame
+needs a valid **CRC16**.
 
----
+The failure mode is the difficult one: a bad CRC produces **no error at all**.
 
-## Parámetros publicados
+```mermaid
+flowchart TD
+    A["Build the Modbus frame<br/>register 0xFE02 · big-endian"] --> B["Append CRC16"]
+    B --> C["Queue as a downlink in TTN"]
+    C --> D["Gateway transmits in the RX window"]
+    D --> E{"Does the meter's<br/>CRC16 match?"}
+    E -->|no| F["<b>Discarded in silence</b><br/><i>no error, no NAK, no log</i>"]
+    E -->|yes| G["Configuration applied<br/>batch · interval · active registers"]
+    G --> H["The next uplink reports<br/>with the new settings"]
 
-Los ocho parámetros activados en el contador mediante el downlink de configuración
-(registro `0xFE02`):
+    classDef bad fill:#2b1414,stroke:#d0432e,color:#f7e6e6
+    class F bad
+```
 
-| Campo           | Unidad | Descripción              |
-| --------------- | ------ | ------------------------ |
-| `l1_current`    | A      | Intensidad de la fase L1 |
-| `l2_current`    | A      | Intensidad de la fase L2 |
-| `l3_current`    | A      | Intensidad de la fase L3 |
-| `total_current` | A      | Intensidad total         |
-| `l1_2_voltage`  | V      | Tensión entre L1 y L2    |
-| `l3_1_voltage`  | V      | Tensión entre L3 y L1    |
-| `total_kwh`     | kWh    | Energía activa total     |
-| `total_kvarh`   | kvarh  | Energía reactiva total   |
-
-> El contador expone bastantes más magnitudes (frecuencia, potencia activa y reactiva por
-> fase, factor de potencia…). Activarlas es cuestión de ampliar la trama de configuración
-> del registro `0xFE02`; en este montaje se dejaron estas ocho.
-
-Detalle completo de la decodificación en
-[examples/payload-description.md](examples/payload-description.md).
+The only way to know a downlink worked is to watch the uplink that follows it. Reference
+frames are in [examples/sample-downlinks.md](examples/sample-downlinks.md) — check each
+one against the official manual before sending it to a real meter.
 
 ---
 
-## Flujo de la telemetría
+## From reading to dashboard
 
-1. El contador Eastron captura las medidas eléctricas.
-2. Las medidas se transmiten por LoRaWAN.
-3. El gateway reenvía los paquetes a TTN.
-4. TTN decodifica el payload y dispara el webhook.
-5. Node-RED recibe la telemetría y la valida.
-6. Los datos se transforman en medidas estructuradas.
-7. InfluxDB las almacena como serie temporal.
-8. Grafana las representa en los cuadros de mando.
+```mermaid
+sequenceDiagram
+    participant M as Meter
+    participant G as Gateway
+    participant T as TTN
+    participant N as Node-RED
+    participant I as InfluxDB
+    participant D as Grafana
+
+    M->>G: LoRaWAN uplink · batch of 8 readings
+    G->>T: forwards the radio packet
+    T->>T: decodes the payload
+    T->>N: HTTP webhook
+    N->>N: validate types, cast to float
+    Note over N: a malformed value is rejected here,<br/>not written to the series
+    N->>I: structured measurements
+    D->>I: query
+    I-->>D: time series
+```
+
+InfluxDB needs numeric values to aggregate. The fields arriving in the payload are
+validated and cast to floating point before being stored, so a malformed value — or one
+that arrives as a string — cannot corrupt the series.
 
 ---
 
-## Capturas
+## Published parameters
 
-### Configuración en TTN
-![Configuración en TTN](images/ttn-configuration.png)
+The eight parameters enabled on the meter through the configuration downlink
+(register `0xFE02`):
 
-### Flujo de Node-RED
-![Flujo de Node-RED](images/node-red-flow.png)
+| Field | Unit | Description |
+| --- | --- | --- |
+| `l1_current` | A | L1 phase current |
+| `l2_current` | A | L2 phase current |
+| `l3_current` | A | L3 phase current |
+| `total_current` | A | Total current |
+| `l1_2_voltage` | V | Voltage between L1 and L2 |
+| `l3_1_voltage` | V | Voltage between L3 and L1 |
+| `total_kwh` | kWh | Total active energy |
+| `total_kvarh` | kvarh | Total reactive energy |
 
-### Explorador de datos de InfluxDB
-![Explorador de datos de InfluxDB](images/influxdb-data-explorer.png)
+> The meter exposes considerably more — frequency, active and reactive power per phase,
+> power factor. Enabling them is a matter of extending the `0xFE02` configuration frame;
+> this installation settled on these eight.
 
-### Cuadro de mando de Grafana
-![Cuadro de mando de Grafana](images/grafana-dashboard.png)
+Full decoding detail in [examples/payload-description.md](examples/payload-description.md).
 
 ---
 
-## Estructura del repositorio
+## Engineering notes
+
+**Type validation.** Covered above: the cast to `float` happens before the write, so the
+time series cannot be poisoned by a bad reading.
+
+**Stable connectivity.** The ngrok tunnel expiring, and its connection limits, forced
+extra validation and automation so the chain would not break silently mid-run.
+
+**Dashboard design.** The Grafana panels were built so the electrical quantities read at
+a glance: correct units, clear legends, well-structured series. A dashboard is only
+useful if the number is understood without thinking about it.
+
+**What it took to learn**
+
+- LoRaWAN payloads demand a strict format.
+- CRC validation is critical in Modbus communication.
+- Node-RED enormously simplifies IoT integrations.
+- Time-series databases need consistent field types.
+- Designing the dashboard matters as much as collecting the data.
+- Good validation is what keeps telemetry from being corrupted.
+
+Longer version in [notes/lessons-learned.md](notes/lessons-learned.md).
+
+---
+
+## Screenshots
+
+| | |
+| --- | --- |
+| **TTN configuration** | ![TTN configuration](images/ttn-configuration.png) |
+| **Node-RED flow** | ![Node-RED flow](images/node-red-flow.png) |
+| **InfluxDB data explorer** | ![InfluxDB data explorer](images/influxdb-data-explorer.png) |
+| **Grafana dashboard** | ![Grafana dashboard](images/grafana-dashboard.png) |
+
+---
+
+## Repository layout
 
 ```text
 eastron-lorawan-energy-monitoring/
-├── README.md
-├── LICENSE
-├── .gitignore
 ├── docs/
-│   └── MEMORIA_PRACTICAS.pdf        Memoria de prácticas
+│   └── MEMORIA_PRACTICAS.pdf        placement report
 ├── images/
-│   ├── architecture-diagram.png     Diagrama de arquitectura
+│   ├── architecture-diagram.png     generated by tools/generar-diagrama.py
 │   ├── ttn-configuration.png
 │   ├── node-red-flow.png
 │   ├── influxdb-data-explorer.png
 │   └── grafana-dashboard.png
 ├── examples/
-│   ├── sample-uplink.json           Uplink decodificado de ejemplo
-│   ├── sample-downlinks.md          Comandos Modbus de configuración
-│   └── payload-description.md       Formato y decodificación del payload
+│   ├── sample-uplink.json           a decoded uplink
+│   ├── sample-downlinks.md          Modbus configuration commands
+│   └── payload-description.md       payload format and decoding
 ├── notes/
-│   ├── lessons-learned.md           Lecciones aprendidas
-│   └── future-improvements.md       Mejoras futuras
+│   ├── lessons-learned.md
+│   └── future-improvements.md
 └── tools/
-    └── generar-diagrama.py          Dibuja el diagrama de arquitectura
+    └── generar-diagrama.py          draws the architecture diagram
 ```
 
 ---
 
-## Lecciones aprendidas
+## What is still open
 
-- Los payloads LoRaWAN exigen un formato estricto.
-- La validación CRC es crítica en la comunicación Modbus.
-- Node-RED simplifica muchísimo las integraciones IoT.
-- Las bases de series temporales necesitan tipos de campo consistentes.
-- Diseñar el cuadro de mando importa tanto como recoger el dato.
-- Una buena validación evita corromper la telemetría.
+- Docker Compose deployment.
+- MQTT integration.
+- Telegram and email alerting.
+- Support for several meters.
+- Versioning the Grafana and Node-RED flows.
+- VPS or cloud deployment.
+- Remote device management and automatic provisioning.
 
-Versión ampliada en [notes/lessons-learned.md](notes/lessons-learned.md).
-
----
-
-## Mejoras futuras
-
-- Despliegue con Docker Compose.
-- Integración por MQTT.
-- Alertas por Telegram y correo.
-- Soporte para varios contadores.
-- Versionado de los flujos de Grafana y Node-RED.
-- Despliegue en VPS o en la nube.
-- Gestión remota de dispositivos y aprovisionamiento automático.
-
-Lista detallada en [notes/future-improvements.md](notes/future-improvements.md).
+Detailed list in [notes/future-improvements.md](notes/future-improvements.md).
 
 ---
 
-## Consideraciones de seguridad
+## Security
 
-Antes de publicar cualquier proyecto IoT conviene eliminar claves de API de TTN, tokens de
-InfluxDB, credenciales de Grafana, URLs de webhook activas y endpoints de ngrok, y rotar
-cualquier secreto que haya quedado expuesto. Este repositorio es un caso de estudio público
-y no contiene secretos de producción activos.
+Before publishing any IoT project, strip TTN API keys, InfluxDB tokens, Grafana
+credentials, live webhook URLs and ngrok endpoints, and rotate anything that was
+exposed. This repository is a public case study and carries no live production secrets.
 
-Los downlinks de [examples/sample-downlinks.md](examples/sample-downlinks.md) son material
-de referencia: contrasta cada comando con el manual oficial del equipo antes de enviarlo a
-un contador real.
-
----
-
-## Contexto del proyecto
-
-Desarrollado durante unas prácticas universitarias centradas en Internet de las Cosas
-(IoT), redes LoRaWAN, sistemas de telemetría, monitorización industrial y visualización de
-datos. El repositorio funciona como documentación técnica y como proyecto de portfolio de
-una cadena de telemetría IIoT completa.
+The downlinks in [examples/sample-downlinks.md](examples/sample-downlinks.md) are
+reference material. Check every command against the equipment's official manual before
+sending it to a real meter.
 
 ---
 
-## Autor
+## Context
 
-**Zoel Arias Manchón** — julio de 2025
+Built during a university placement focused on the Internet of Things, LoRaWAN networks,
+telemetry systems, industrial monitoring and data visualisation. The repository doubles
+as technical documentation and as a portfolio piece for a complete IIoT telemetry chain.
 
-## Licencia
-
-Publicado bajo licencia MIT.
+**Zoel Arias Manchón** — July 2025 · MIT licence, see [LICENSE](LICENSE).
